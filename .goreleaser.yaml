@@ -1,0 +1,29 @@
+version: 2
+project_name: lyncea
+
+builds:
+  - id: lyncea
+    binary: lyncea
+    main: ./cmd/lyncea
+    env: [CGO_ENABLED=0]
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath, -buildvcs=false]
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: linux
+    formats: [tar.gz]
+    name_template: "lyncea_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - NOTICE
+      - README.md
+      - README.zh-CN.md
+
+sboms:
+  - artifacts: archive
+
+checksum:
+  name_template: checksums.txt

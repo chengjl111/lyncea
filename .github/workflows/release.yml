@@ -1,0 +1,45 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - run: go mod verify
+      - run: test -z "$(gofmt -l cmd internal pkg)"
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Check release tag
+        run: '[[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          syft-version: v1.58.0
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.7
+          args: release --clean --skip=publish
+      - name: Check distribution before publishing
+        run: |
+          (cd dist && sha256sum -c checksums.txt)
+          LYNCEA_VERSION="$GITHUB_REF_NAME" sh scripts/test-install.sh dist
+      - name: Publish verified Linux packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Lyncea $GITHUB_REF_NAME" \
+            --notes-file CHANGELOG.md dist/lyncea_linux_*.tar.gz dist/*.sbom.json dist/checksums.txt

@@ -1,0 +1,68 @@
+version: "0.2.0"
+rules:
+  - id: cpu.usage.high
+    version: "0.2.0"
+    category: system
+    severity: warning
+    evidence: [cpu]
+    threshold: "usage_percent >= 85"
+  - id: load.average.high
+    version: "0.2.0"
+    category: system
+    severity: warning
+    evidence: [cpu]
+    threshold: "load_1 >= cores * 2"
+  - id: memory.pressure
+    version: "0.2.0"
+    category: memory
+    severity: warning
+    evidence: [memory]
+    threshold: "available_percent <= 10"
+  - id: swap.usage.high
+    version: "0.2.0"
+    category: memory
+    severity: warning
+    evidence: [memory]
+    threshold: "swap_used_percent >= 50"
+  - id: filesystem.root.usage.high
+    version: "0.2.0"
+    category: disk
+    severity: warning
+    evidence: [filesystem]
+    threshold: "usage_percent >= 85"
+  - id: process.zombie
+    version: "0.2.0"
+    category: process
+    severity: warning
+    evidence: [process]
+    threshold: "zombie_count > 0"
+  - id: network.drop.rate.high
+    version: "0.2.0"
+    category: network
+    severity: warning
+    evidence: [network]
+    threshold: "window drop ratio >= 0.01 (legacy: cumulative)"
+  - id: tcp.retransmission.rate.high
+    version: "0.2.0"
+    category: network
+    severity: warning
+    evidence: [tcp]
+    threshold: "window retransmission ratio >= 0.05 (legacy: cumulative)"
+  - id: dns.resolution.failed
+    version: "0.2.0"
+    category: network
+    severity: warning
+    evidence: [dns]
+    threshold: "requested lookup and resolved == false"
+  - id: route.default.missing
+    version: "0.2.0"
+    category: network
+    severity: critical
+    evidence: [route]
+    threshold: "default_route == false"
+  - id: systemd.service.failed
+    version: "0.2.0"
+    category: service
+    severity: warning
+    evidence: [systemd]
+    threshold: "failed_units.size() > 0"

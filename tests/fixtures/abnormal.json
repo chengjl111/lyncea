@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "collected_at": "2026-12-31T00:00:00Z",
+  "hostname": "fixture-host",
+  "os": "linux",
+  "architecture": "amd64",
+  "evidence": [
+    {"id":"cpu","type":"cpu","source":"fixture","status":"success","data":{"usage_percent":92,"load_1":8,"cores":2}},
+    {"id":"memory","type":"memory","source":"fixture","status":"success","data":{"total_bytes":100,"available_bytes":5,"used_bytes":95,"used_percent":95,"swap_total_bytes":100,"swap_used_bytes":70,"swap_used_percent":70}},
+    {"id":"filesystem","type":"filesystem","source":"fixture","status":"success","data":{"mount_point":"/","total_bytes":100,"used_bytes":97,"available_bytes":3,"usage_percent":97}},
+    {"id":"process","type":"process","source":"fixture","status":"success","data":{"process_count":20,"zombie_count":2,"rss_bytes":10}},
+    {"id":"network","type":"network","source":"fixture","status":"success","data":{"interfaces":[],"drop_ratio":0.02,"error_count":1}},
+    {"id":"tcp","type":"tcp","source":"fixture","status":"success","data":{"out_segments":100,"retransmission_segments":8,"retransmission_rate":0.08}}
+  ]
+}
