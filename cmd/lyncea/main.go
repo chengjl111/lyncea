@@ -39,6 +39,28 @@ func versionCommand() *cobra.Command {
 
 func registry() *diagnostic.Registry { return diagnostic.NewRegistry(rules.Builtins()...) }
 
+// Compare existing files by identity, including paths through symlinked directories.
+func checkDestination(input, dest, flag string) error {
+	if dest == "" {
+		return nil
+	}
+	out, err := os.Stat(dest)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	in, err := os.Stat(input)
+	if err != nil {
+		return err
+	}
+	if os.SameFile(in, out) {
+		return fmt.Errorf("%s must be different from the input file", flag)
+	}
+	return nil
+}
+
 func diagnoseCommand() *cobra.Command {
 	var format, output, export, fixture, target string
 	var deep bool
@@ -71,6 +93,13 @@ func diagnoseCommand() *cobra.Command {
 		started := time.Now().UTC()
 		var snapshot models.Snapshot
 		if fixture != "" {
+			// Validate both destinations before writing either one.
+			if err := checkDestination(fixture, output, "--output"); err != nil {
+				return err
+			}
+			if err := checkDestination(fixture, export, "--export"); err != nil {
+				return err
+			}
 			var err error
 			snapshot, err = report.LoadSnapshot(fixture)
 			if err != nil {
@@ -177,6 +206,9 @@ func reportCommand() *cobra.Command {
 func replayCommand() *cobra.Command {
 	var output, format string
 	cmd := &cobra.Command{Use: "replay FILE", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+		if err := checkDestination(args[0], output, "--output"); err != nil {
+			return err
+		}
 		original, err := report.ReadZIP(args[0])
 		if err != nil {
 			return err
